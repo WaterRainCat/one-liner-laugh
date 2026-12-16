@@ -47,6 +47,10 @@ def main() -> int:
         with os.fdopen(fd, "w", encoding="utf-8") as tmp:
             tmp.write(LINE)
         os.replace(tmp_name, entry_path)
+        # mkstemp creates the temp file mode 0600 and the rename keeps
+        # that mode; the grader reads /output as another user, so the
+        # entry must be world-readable (0644).
+        os.chmod(entry_path, 0o644)
     except BaseException:
         Path(tmp_name).unlink(missing_ok=True)
         raise
